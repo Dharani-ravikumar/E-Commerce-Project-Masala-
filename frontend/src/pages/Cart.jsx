@@ -1,0 +1,11 @@
+// import { Link } from 'react-router-dom'
+// import { Minus, Plus, Trash2 } from 'lucide-react'
+// import { useCart } from '../context/CartContext'
+// export default function Cart() {
+//   const { items, changeQuantity, removeItem, total } = useCart()
+//   return <section className="container-shell py-14 max-w-4xl"><p className="eyebrow">Your basket</p><h1 className="font-serif text-4xl text-cocoa mt-2 mb-8">Shopping cart</h1>
+//     {!items.length ? <div className="bg-cream rounded-2xl p-12 text-center"><p className="font-serif text-2xl text-cocoa">Your cart is waiting for something delicious.</p><Link to="/shop" className="btn-primary inline-flex mt-6">Explore products</Link></div> :
+//     <div className="grid md:grid-cols-[1fr_280px] gap-8"><div className="divide-y divide-sand">{items.map(item => <div key={item.id} className="py-5 flex gap-4"><img src={item.image_url || '/placeholders/product.svg'} alt="" className="w-20 h-20 rounded-xl object-cover bg-sand"/><div className="flex-1"><h3 className="font-serif text-base text-cocoa">{item.name}</h3><p className="text-[10px] text-stone-500 mt-1">{item.weight}</p><p className="text-xs font-semibold mt-2">₹{item.price}</p><div className="flex items-center gap-3 mt-3"><button onClick={() => changeQuantity(item.id, item.quantity-1)}><Minus size={13}/></button><span className="text-xs">{item.quantity}</span><button onClick={() => changeQuantity(item.id, item.quantity+1)}><Plus size={13}/></button><button onClick={() => removeItem(item.id)} className="text-stone-400 ml-2"><Trash2 size={13}/></button></div></div><p className="text-xs font-semibold">₹{(item.price*item.quantity).toFixed(2)}</p></div>)}</div>
+//       <aside className="bg-cream rounded-2xl p-5 h-fit"><h2 className="font-serif text-xl text-cocoa">Order summary</h2><div className="flex justify-between text-xs mt-5"><span>Subtotal</span><span>₹{total.toFixed(2)}</span></div><p className="text-[10px] text-stone-500 mt-2">Shipping will be confirmed by our team.</p><div className="border-t border-sand mt-5 pt-4 flex justify-between font-semibold text-sm"><span>Total</span><span>₹{total.toFixed(2)}</span></div><Link to="/checkout" className="btn-primary w-full mt-5">Continue to checkout</Link></aside></div>}
+//   </section>
+// }

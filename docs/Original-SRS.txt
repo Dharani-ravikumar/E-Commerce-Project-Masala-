@@ -1,0 +1,307 @@
+Software Requirements Specification (SRS)
+Masala & Spices E-Commerce Platform
+Modeled on Cookd (shop.cookdtv.com) and Sakthi Masala (sakthimasala.com)
+Version: 1.0 Prepared for: New multi-brand masala, spice-blend and ready-cook-kit D2C / retail
+e-commerce platform Stack assumption: React/Next.js frontend (primary focus of this spec), FastAPI +
+PostgreSQL backend exposing plain CRUD REST endpoints, plus a proper order flow (place → admin
+review → confirm → ship). No online payment gateway in this phase — orders are placed and confirmed
+offline (phone/WhatsApp) by the admin.
+1. Introduction
+1.1 Purpose
+This document specifies the functional and non-functional requirements for an e-commerce platform selling
+masala powders, spice blends, pickles, curry pastes, and ready-to-cook recipe kits — combining the
+DTC-first, product-led conversion model of Cookd (freshly-ground all-in-1 masalas, biryani/fried-rice kits,
+combos and subscriptions) with the heritage-brand, manufacturer-scale trust signals of Sakthi Masala (pure
+spices, export-grade quality, recipes, CSR story).
+1.2 Scope
+• A public-facing storefront (catalog, product detail, cart, checkout, order status) — no customer accounts
+• An admin panel (products, inventory, order review/confirm/ship, content, coupons) — single admin role, full
+access
+• No online payment gateway in this phase; order confirmation and any payment arrangement happen offline
+(phone/WhatsApp)
+•
+Integrations with shipping/courier, WhatsApp, email/SMS, and reviews
+• A recipes & content hub (masala usage guides, recipes per product) driven off the same catalog
+• A B2B / bulk / export enquiry channel for institutional buyers, alongside the retail storefront
+1.3 Definitions
+Term Meaning
+SKU Stock Keeping Unit — one distinct product-pack
+combination (e.g., Sambar Masala, 200 g)
+SSR Server-Side Rendering
+All-in-1 masala A single blended masala pack (spices + salt +
+ginger-garlic/tamarind where applicable) that needs no
+additional spice measuring
+Kit A recipe bundle that pairs a masala/paste with the base
+ingredient (e.g., biryani kit = masala/paste + rice)
+COD Cash on Delivery
+1.4 References
+shop.cookdtv.com — Shopify-based D2C masala & recipe-kit brand; freshly roasted/ground all-in-1
+masalas, biryani/fried-rice kits, podis, kulambu masalas, curry pastes, combo packs, “Flying Abroad”
+international-shipping range, region-led merchandising (e.g., Kerala), Judge.me verified reviews,
+WhatsApp/email support, own iOS/Android app.
+sakthimasala.com — Established spice manufacturer (“The Queen of Spices”, est. 1977); catalog
+organised into Pure Spices, Spice Blends, Pickles, Export Products and Ethnic Range; strong
+export/manufacturing credibility, recipes hub tied to products, awards, and CSR/trust storytelling (Sakthidevi
+Charitable Trust, Sakthi Hospital, etc.).
+2. Overall Description
+2.1 Product Perspective
+A new, independently built system (not a Shopify theme) that replicates the conversion-led buying
+experience of Cookd while carrying the manufacturer-grade trust and product breadth of Sakthi Masala —
+giving the business owner full control over hosting, data, payment flow, and cost.
+2.2 User Classes
+Entity Description
+Customer No login required. Browses the catalog and places an
+order using just phone number (required) and email
+(optional) for contact/confirmation.
+Admin Full access. Manages products/catalog/inventory,
+coupons, reviews moderation, content (recipes, blog),
+and reviews every incoming order, adds/adjusts items
+on it if needed, then contacts the customer directly to
+confirm before marking it shipped.
+B2B / Bulk Enquirer Not a transacting account — submits a
+bulk/export/institutional enquiry form; handled offline by
+the admin/sales team, outside the standard
+cart-checkout flow.
+Order flow: Customer places order (no payment collected online) → Admin reviews the order in the admin
+panel, can edit line items → Admin calls/WhatsApps the customer to confirm details and (if applicable)
+collect payment offline → Admin marks the order confirmed → Admin marks it shipped.
+2.3 Operating Environment
+• Web: responsive storefront, SSR/ISR for SEO-critical pages (home, category, product, recipes)
+• Mobile: PWA plus native iOS/Android apps (mirroring Cookd's own app presence)
+• Admin panel: internal web app, desktop-first
+2.4 Constraints
+• No online payment collection — customers place orders without paying on the site; admin confirms terms
+(incl. payment, if any) directly with the customer
+• Must handle festival-season and flash-sale traffic spikes (Pongal, Diwali, wedding season, combo-launch
+days)
+• Perishable/short-shelf-life stock (freshly ground masalas) needs batch/expiry tracking, unlike a pure
+apparel catalog
+•
+International shipping ("Flying Abroad"-style) requires customs-compliant packaging notes, HS codes, and
+destination-country restrictions on spice imports
+3. Functional Requirements
+3.1 Catalog & Navigation
+FR-1: Category structure — product type (Masala Powders, Spice Blends, Curry Pastes, Podis, Pickles,
+Pure Spices, Recipe Kits, Combos) and cuisine/region (Tamil Nadu, Kerala/Malabar, Andhra, Chettinad,
+Hyderabadi)
+FR-2: Faceted filters — price band, spice level (Mild/Medium/Spicy), dish type (Biryani, Fried Rice,
+Kulambu/Curry, Fry/Varuval, Sambar/Rasam, Podi/Idli-Dosa), pack size, veg/non-veg, contains
+ginger-garlic/tamarind
+FR-3: "Shop by Region" and "Shop by Dish" curated landing pages (e.g., Kerala Masalas, Biryani, Fried
+Rice, Podis, Kulambu Masalas) as first-class navigation, mirroring Cookd's category tiles
+FR-4: Bestsellers, New Launches, and Combos & Packs collections, manually or rule-based curated
+FR-5: Full-text and typo-tolerant search with autosuggest and popular-search chips (e.g., "Chicken",
+"Biryani", "Fried Rice", "Podi")
+3.2 Product Detail Page
+FR-6: Multiple product images incl. pack shots, ingredient/flat-lay shots, and a cooked-dish lifestyle image;
+optional short recipe video
+FR-7: Structured attributes: ingredients list, net weight, shelf life/best-before, spice level, whether
+ginger-garlic/tamarind/salt is pre-included ("all-in-1"), FSSAI licence number, allergen info
+FR-8: Price display with MRP strikethrough, discount %, and per-meal/per-unit cost (e.g., "about Rs. 12 a
+meal") for kits and multi-packs
+FR-9: Variant selector — pack size (e.g., 50 g / 100 g / 255 g / 505 g) and kit variant ("With Rice (Kit)" vs
+"Without Rice (Paste)")
+FR-10: Reviews & ratings with photo reviews and per-product aggregate rating badge (Judge.me-style)
+FR-11: "Recently Viewed", "Frequently Bought Together", and "Complete the Meal" recommendation rails
+(e.g., masala + rice, kulambu + podi)
+FR-12: Wishlist / "Save for later"
+FR-13: Linked recipe card on the PDP — how to cook with this masala, step-by-step, reusing the Recipes
+module (§3.7)
+3.3 Cart & Checkout
+FR-14: Persistent cart, client-side, no login required; quantity edit, free-shipping progress bar (e.g., "Free
+shipping above Rs. 349")
+FR-15: Coupon/promo code engine — first-order discount, seasonal codes, buy-X-get-Y-free (e.g., "Buy 2,
+Get any 3rd Biryani Free"), minimum-order-value shipping thresholds
+FR-16: Checkout form collects delivery address, phone number (required), email (optional)
+FR-17: No online payment implementation. Checkout ends with order placement only — no gateway, no
+card/UPI collection on the site. Payment (if any) is arranged offline once the admin confirms with the
+customer
+FR-18: Order confirmation via email + SMS/WhatsApp once placed
+FR-19: No account/guest distinction needed — every order is placed the same way, by phone + optional
+email
+FR-20: International checkout mode ("Flying Abroad") — destination-country selector, customs-aware
+packaging note, and country-specific shipping rate/restriction display; payment/customs duty for these
+orders is also arranged offline with the admin
+3.4 Post-Purchase
+FR-21: Order status page (customer can check status by phone number/order ID) — Placed → Under
+Review → Confirmed → Shipped → Delivered
+FR-22: Returns/replacement flow for damaged or wrong items — reason selection, photo/video upload,
+status tracking (full refunds are limited given the perishable/food-item nature; policy is configurable)
+FR-23: Invoice download (post-confirmation)
+FR-24: Reorder from past order (looked up by phone number, no login)
+FR-25: Cancel/modify request window before an order is packed, arranged directly with the admin
+3.5 Subscriptions, Combos & Bundles
+FR-26: Pre-built value combos (e.g., "Biryani Bundle", "Fried Rice Bundle", "Tamilnadu Varuval Feast")
+shown as a single purchasable card with its own discounted price
+FR-27: "Build your own combo" / mix-and-match pack builder (choose N items from a category at a fixed
+bundle price)
+FR-28: Optional recurring/subscribe-and-save for staple items (e.g., monthly podi or masala refill) with
+pause/skip/cancel self-service
+3.6 Engagement
+FR-29: Wishlist and recently-viewed — synced to account when logged in, else device-local
+FR-30: Newsletter/WhatsApp opt-in with first-order-discount popup (email + optional phone capture)
+FR-31: Loyalty/referral perks (e.g., referral discount code) — optional phase-2 feature, flagged as such in
+the backlog
+3.7 Content, Recipes & Trust
+FR-32: Recipes hub — one recipe page per dish (ingredients, steps, cook time), cross-linked from the
+matching product's PDP and filterable by cuisine/dish type, matching Sakthi Masala's recipe-per-product
+model
+FR-33: Blog/Journal module (spice sourcing, "how masalas are made", regional cuisine stories) — supports
+SEO
+FR-34: About/Heritage page — founding story, manufacturing scale, quality process (roasting/grinding), and
+any CSR narrative the brand wants to carry
+FR-35: FAQ page (shipping, returns/refunds on food items, COD, international shipping, spice
+authenticity/FSSAI)
+FR-36: Trust badges — FSSAI licence, "No MSG/No Preservatives", freshly roasted & ground claim,
+verified-review counts, years-in-business
+FR-37: "Us vs. Other Masalas" comparison strip on category/home pages (all-in-1 vs. needing separate
+ginger-garlic/tamarind/salt) — a direct conversion aid used by Cookd
+3.8 Store, Export & Bulk
+FR-38: Store/dealer locator (if the brand has physical retail/distributor points) with map, address, and
+contact per location
+FR-39: Direct WhatsApp chat/support button, floating on all pages (email + WhatsApp support; no phone
+support, matching Cookd's model — configurable)
+FR-40: "Bulk Order" / institutional enquiry page for caterers, hotels, and resellers
+FR-41: "Export Enquiry" page — country, product interest, quantity — routed to the sales/admin team,
+separate from the retail cart
+3.9 Admin / Back Office
+FR-42: Product CRUD — add/edit/remove products, variants (pack size), categories, images, stock,
+batch/expiry metadata
+FR-43: Order review queue — admin sees every incoming order, can add/adjust line items before
+confirming
+FR-44: Order status control — admin moves an order through Placed → Under Review → Confirmed →
+Shipped, after contacting the customer directly (and noting any offline payment arrangement)
+FR-45: Discount/coupon and combo-bundle management
+FR-46: Review moderation queue
+FR-47: Basic analytics: sales by category/region/dish-type, top SKUs, repeat-purchase rate
+FR-48: Single admin role — full access to everything (no store-manager/staff tiers in this phase)
+4. Non-Functional Requirements
+ID Requirement
+NFR-1 SEO: category, product and recipe pages must be
+server-side rendered (Next.js SSR/ISR) with structured
+data (Product, Offer, Recipe, BreadcrumbList schema)
+NFR-2 Performance: LCP < 2.5s on 4G for listing/PDP pages;
+images served via CDN with responsive srcset/WebP
+NFR-3 Scalability: handle 10–50x traffic spikes during festive
+sales and combo launches without degradation
+(horizontal scaling, queue-based order processing)
+NFR-4 Security: no payment data collected or stored anywhere
+in this phase; HTTPS everywhere; basic rate-limiting on
+order/contact form submissions
+NFR-5 Availability: 99.9% uptime target for storefront and
+checkout
+NFR-6 Localization: English + Tamil (extendable to other
+regional languages), INR + multi-currency display for
+international/NRI customers
+NFR-7 Accessibility: WCAG 2.1 AA for the core browse → cart
+→ checkout path
+NFR-8 Observability: centralized logging, error tracking
+(Sentry), uptime monitoring
+NFR-9 Food-compliance: FSSAI licence number and
+batch/best-before data must be retrievable per SKU for
+label and support purposes
+5. System Architecture (backend kept intentionally thin)
+The backend's job in this phase is to store/serve catalog data as plain CRUD, plus support the one real
+workflow the business needs: an order moving from placed → reviewed → confirmed → shipped by the
+admin. No payment processing anywhere in the stack. Cart logic, filtering/sorting, recipe content, and
+anything else resembling business rules stay in the frontend.
++-------------------------------------------+
+| CDN / Edge Cache | (CloudFront / Cloudflare)
++-------------------------------------------+
+|
++---------------------------------------------+
+| Next.js Frontend (SSR) | <- primary build effort, see S6
+| pages, components, state |
++---------------------------------------------+
+| REST (JSON)
++---------------------------------------------+
+| FastAPI - CRUD + order workflow | one router per resource,
+| (no payments) | SQLAlchemy + Pydantic schemas
++---------------------------------------------+
+|
++------------------+
+| PostgreSQL |
++------------------+
+Media served from S3 + CDN directly; frontend calls CRUD endpoints and
+composes them into cart/checkout/order flows client-side for now.
+5.1 Backend Resources
+Resource Endpoints
+products GET /products, GET /products/{id}, POST /products,
+PUT /products/{id}, DELETE /products/{id} — variants
+(pack size) nested
+categories Same 5-endpoint CRUD pattern
+product_images Same pattern, nested under /products/{id}/images
+recipes Same pattern; recipe optionally links to one or more
+product_ids
+reviews Same pattern, nested under /products/{id}/reviews, plus
+PATCH /reviews/{id}/moderate
+orders CRUD plus order workflow: POST /orders (customer
+places, no auth — phone + optional email), GET
+/orders/{id} (status lookup by order id/phone), PATCH
+/orders/{id}/items (admin edits line items), PATCH
+/orders/{id}/status (admin moves it through Placed →
+Under Review → Confirmed → Shipped)
+coupons Same 5-endpoint CRUD pattern, plus GET
+/coupons/validate?code=
+enquiries POST /enquiries (bulk/export/institutional form) —
+admin-only read/list
+admin/login Single admin login endpoint (JWT issue) — no other
+user/account model
+No users table for customers (no accounts) and no payment/gateway endpoints in this phase — order status
+is the only "workflow" state the backend tracks.
+6. Frontend — Primary Focus
+6.1 Pages / Routes (Next.js)
+Route Purpose
+/ Home — hero banner carousel, "Shop by Category"
+tiles, "Shop by Region" (e.g., Kerala), bestsellers,
+combos, comparison strip, trust badges, reviews
+carousel
+/collections/[category] Category/listing page — grid, filters (price, spice level,
+dish type, pack size), sort, pagination
+/collections/[category]/products/[slug] Product detail page — gallery, variant selector, price,
+ingredients, reviews, recipe, recommendations
+/pages/[region-or-dish] Curated landing page per region or dish (e.g.,
+/pages/biryani, /pages/kerala-masalas, /pages/podis)
+/cart Cart page — line items, quantity edit, coupon field,
+free-shipping progress, subtotal
+/checkout Address form, phone (required) + email (optional), order
+summary, "Place Order" — no payment step
+/order-status or /pages/track Look up an order by order ID/phone/email — no
+account required
+/search Search results with the same filter UI as the category
+page
+/recipes / /recipes/[slug] Recipe listing and single-recipe page, cross-linked to
+products
+/blogs / /blogs/[slug] Journal/content listing and article page
+/pages/about, /pages/faq, /pages/contact Static/CMS-driven info pages
+/pages/bulk-order, /pages/export B2B/bulk and export enquiry forms
+/pages/carry-home International-shipping ("Flying Abroad") landing page
+6.2 Key Reusable Components
+• ProductCard — image (hover swap), name, price + strikethrough MRP, discount badge, variant quick-pick,
+"Add to Cart"
+• ProductGallery — thumbnail strip + zoomable main image, optional short video
+• FilterSidebar — collapsible facet groups (price range slider, spice-level and dish-type chips, checkboxes)
+• VariantSelector — pack-size / kit-type picker on PDP
+• CartDrawer — slide-out mini-cart triggered from header, with free-shipping progress bar
+• Header — mega-menu navigation (category → dish/region, mirroring Cookd's "Shop by category" / "Shop
+by region" split), search bar, cart/account icons, promo/announcement ticker strip
+• Footer — collections, customer care, legal links, social, app-download badges
+• ReviewList / ReviewForm — with photo upload
+• ComparisonStrip — "Us vs. Other Masalas" feature table (all-in-1, freshly ground, ginger-garlic/tamarind
+included, salt pre-balanced)
+• RecipeCard — linked from PDP, shows steps and links back to the required product(s)
+• WhatsAppFloatingButton — persistent chat entry point
+• NewsletterPopup — first-order-discount modal with email/phone capture
+6.3 Frontend State & Data
+• Server state: fetched via SSR (getServerSideProps)/ISR for catalog, recipe and content pages so they're
+crawlable and fast on first load; client-side re-fetch for filter changes
+• Client state: cart, wishlist, and recently-viewed held in a lightweight store (React Context or Zustand) and
+persisted to localStorage, since there's no backend cart endpoint yet
+• Forms: checkout form (address, phone, optional email) with client-side validation (react-hook-form + zod),
+submitting to the orders endpoint; separate admin login form posting to admin/login
+6.4 Frontend NFRs
+• LCP < 2.5s on 4G for listing/PDP pages (image srcset/WebP, CDN-served)
+• Product/category/recipe pages must be SSR/ISR, not client-only rendered, for SEO
+• Mobile-first responsive layout (majority of traffic on both reference sites is mobile)
+• WCAG 2.1 AA on the core browse → cart → checkout path
+Masala & Spices E-Commerce Platform — Software Requirements Specification
