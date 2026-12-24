@@ -16,7 +16,7 @@ from app.models.entities import (
     HeroBanner,
     Recipe,
     OrderMessage,
-     ContactMessage,
+    ContactMessage,
 )
 
 from app.models.home_entities import HomePageContent
@@ -35,11 +35,6 @@ from app.routers import (
     admin_home,
     recipes,
 )
-
-# ---------------- STORAGE ----------------
-
-from app.services.storage import ensure_bucket
-
 
 # ---------------- FASTAPI APPLICATION ----------------
 
@@ -72,11 +67,9 @@ app.include_router(catalog.router, prefix="/api")
 app.include_router(orders.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
 
-# Homepage APIs
 app.include_router(home.router, prefix="/api")
 app.include_router(admin_home.router, prefix="/api")
 
-# Recipes APIs
 app.include_router(recipes.router, prefix="/api")
 
 
@@ -122,7 +115,6 @@ def startup():
                 ("Masala Powders", "masala-powders"),
                 ("Curry Pastes", "curry-pastes"),
                 ("Pickles", "pickles"),
-              
             ]
 
             for name, slug in categories:
@@ -222,18 +214,6 @@ def startup():
     finally:
 
         db.close()
-
-    # ---------------- RUSTFS STORAGE ----------------
-
-    try:
-
-        ensure_bucket()
-
-        print("RustFS bucket connection successful.")
-
-    except Exception as exc:
-
-        print(f"RustFS bucket setup skipped: {exc}")
 
 
 # ---------------- HEALTH CHECK ----------------

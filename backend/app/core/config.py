@@ -33,6 +33,11 @@ class Settings(BaseSettings):
         "http://localhost:9000/masala-images"
     )
 
+    # IMAGEKIT STORAGE
+    imagekit_public_key: str = ""
+    imagekit_private_key: str = ""
+    imagekit_url_endpoint: str = ""
+
     # ---------------- GOOGLE APPS SCRIPT / GMAIL ----------------
 
     apps_script_secret: str = "appadmin"
