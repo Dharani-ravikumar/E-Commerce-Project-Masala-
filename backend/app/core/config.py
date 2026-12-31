@@ -42,6 +42,7 @@ class Settings(BaseSettings):
 
     apps_script_secret: str = "appadmin"
     apps_script_url: str = "https://script.google.com/macros/s/AKfycbyDwr0qc8e_YJAr5Xy1lmjl4Z-q6Kuyz7_2h7Eu5Kto2sbsd-QPHxdd7Sg9elE7esCJ/exec"
+    mail_from_email: str = "nattumasala@gmail.com"
 
     # ---------------- PYDANTIC CONFIG ----------------
 

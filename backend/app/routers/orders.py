@@ -107,6 +107,7 @@ def send_apps_script_email(data: dict):
         return False
 
     data["secret"] = apps_script_secret
+    data["from_email"] = settings.mail_from_email
 
     try:
         request_data = json.dumps(data).encode("utf-8")
@@ -793,6 +794,7 @@ def call_apps_script(data: dict):
     payload = {
         **data,
         "secret": settings.apps_script_secret,
+        "from_email": settings.mail_from_email,
     }
 
     request = urllib.request.Request(
@@ -1125,8 +1127,8 @@ def test_apps_script_email():
         "action": "send_order_confirmation",
         "order_id": "TEST-001",
         "customer_name": "Nattu Masala Customer",
-        "customer_email": "dharaniravikumar35@gmail.com",
-        "phone": "987876781",
+        "customer_email": "nattumasala@gmail.com",
+        "phone": "",
         "address": "Test Address",
         "city": "Salem",
         "pincode": "636001",
